@@ -14,8 +14,9 @@ import pytest
 import yaml
 from charmlibs.interfaces.tls_certificates import CertificateRequestAttributes, PrivateKey
 
-from charm import NOTARY_LOGIN_SECRET_LABEL
 from notary import Notary
+
+NOTARY_LOGIN_SECRET_LABEL = "Notary Login Details"
 
 
 @pytest.fixture(scope="module")

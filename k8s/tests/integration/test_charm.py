@@ -23,8 +23,11 @@ from charmlibs.interfaces.tls_certificates import (
     generate_private_key,
 )
 
-from charm import CHARM_ACME_SERVER_NAME, CHARM_CA_COMMON_NAME, NOTARY_LOGIN_SECRET_LABEL
 from notary import ClusterMember, Notary
+
+CHARM_CA_COMMON_NAME = "Notary Charm CA"
+CHARM_ACME_SERVER_NAME = "charm-managed"
+NOTARY_LOGIN_SECRET_LABEL = "Notary Login Details"
 
 logger = logging.getLogger(__name__)
 
