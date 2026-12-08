@@ -3,7 +3,42 @@
 This document outlines recommendations for operating Notary in a production
 environment with the [`notary`](https://charmhub.io/notary) charm.
 
-![Three workload charms in one Juju model connect to a three-unit Notary application in the control model. The control model also shows ingress, observability, and an S3 integrator.](../images/production-blueprint-machine.png)
+```mermaid
+flowchart LR
+    subgraph Workloads["Workload model"]
+        W1["Workload charm 1"]
+        W2["Workload charm 2"]
+        W3["Workload charm 3"]
+    end
+
+    subgraph Control["Control model"]
+        N["notary · 3 units"]
+        Ingress["Ingress integrator"]
+        S3["S3 integrator"]
+        subgraph COS["COS bundle"]
+            Grafana["Grafana"]
+            Prometheus["Prometheus"]
+            Loki["Loki"]
+            Tempo["Tempo"]
+        end
+    end
+
+    W1 ---|"managed-certificates"| N
+    W2 ---|"self-signed-certificates"| N
+    W3 ---|"acme-certificates"| N
+    W1 -.-|"send-access-ca-certificate"| N
+    W2 -.-|"send-access-ca-certificate"| N
+    W3 -.-|"send-access-ca-certificate"| N
+
+    N ---|"ingress"| Ingress
+    N -.-|"s3-parameters (backup actions: single unit only)"| S3
+    N ---|"grafana-dashboard"| Grafana
+    N ---|"metrics"| Prometheus
+    N -.-|"Snap logs via host collector (not a Juju relation)"| Loki
+    N -.-|"tracing"| Tempo
+```
+
+[Original machine diagram (PNG)](../images/production-blueprint-machine.png)
 
 The diagram separates the **workload model**, where charms request certificates,
 from the **control model**, where `notary` runs. The control model shows Notary
@@ -119,12 +154,12 @@ reach the Notary units on port `2111`.
 
 | Notary endpoint | COS charm | Example COS endpoint | Purpose |
 | --- | --- | --- | --- |
-| `grafana-dashboard` (labeled `grafana` in the diagram) | `grafana-k8s` | `grafana:grafana-dashboard` | Notary dashboards |
+| `grafana-dashboard` | `grafana-k8s` | `grafana:grafana-dashboard` | Notary dashboards |
 | `metrics` | `prometheus-k8s` | `prometheus:metrics-endpoint` | Metrics and certificate-expiry alerts |
 | `tracing` (optional) | `tempo-coordinator-k8s` | `tempo:tracing` | Charm traces |
 
-The diagram also shows a logging connection to Loki. The machine charm's
-Pebble-based `logging` endpoint does not forward snap logs. Use a host log
+The diagram shows snap logs reaching Loki through a host collector. The machine
+charm's Pebble-based `logging` endpoint does not forward snap logs. Use a host log
 collector to ship the journal for `snap.notary.notaryd.service` to Loki instead.
 
 See [Certificate-expiry alerts](certificate-expiry-alerts.md) for the thresholds.

@@ -3,7 +3,44 @@
 This document outlines recommendations for operating Notary in a production
 environment with the [`notary-k8s`](https://charmhub.io/notary-k8s) charm.
 
-![Three workload charms in one Juju model connect to a three-unit Notary application in the control model. The control model also shows ingress, observability, and an S3 integrator.](../images/production-blueprint-k8s.png)
+```mermaid
+flowchart LR
+    subgraph Workloads["Workload model"]
+        W1["Workload charm 1"]
+        W2["Workload charm 2"]
+        W3["Workload charm 3"]
+    end
+
+    subgraph Control["Control model"]
+        N["notary-k8s · 3 units"]
+        CA["LEGO or Self-Signed Certificates"]
+        Ingress["Ingress integrator"]
+        S3["S3 integrator"]
+        subgraph COS["COS bundle"]
+            Grafana["Grafana"]
+            Prometheus["Prometheus"]
+            Loki["Loki"]
+            Tempo["Tempo"]
+        end
+    end
+
+    W1 ---|"managed-certificates"| N
+    W2 ---|"self-signed-certificates"| N
+    W3 ---|"acme-certificates"| N
+    W1 -.-|"send-access-ca-certificate"| N
+    W2 -.-|"send-access-ca-certificate"| N
+    W3 -.-|"send-access-ca-certificate"| N
+
+    N ---|"access-certificates"| CA
+    N ---|"ingress"| Ingress
+    N -.-|"s3-parameters (backup actions: single unit only)"| S3
+    N ---|"grafana-dashboard"| Grafana
+    N ---|"metrics"| Prometheus
+    N ---|"logging"| Loki
+    N -.-|"tracing"| Tempo
+```
+
+[Original Kubernetes diagram (PNG)](../images/production-blueprint-k8s.png)
 
 The diagram separates the **workload model**, where charms request certificates,
 from the **control model**, where `notary-k8s` runs. The control model shows Notary
@@ -95,7 +132,7 @@ Notary. With the example application names below, integrate the following endpoi
 
 | Notary endpoint | COS charm | Example COS endpoint | Purpose |
 | --- | --- | --- | --- |
-| `grafana-dashboard` (labeled `grafana` in the diagram) | `grafana-k8s` | `grafana:grafana-dashboard` | Notary dashboards |
+| `grafana-dashboard` | `grafana-k8s` | `grafana:grafana-dashboard` | Notary dashboards |
 | `metrics` | `prometheus-k8s` | `prometheus:metrics-endpoint` | Metrics and certificate-expiry alerts |
 | `logging` | `loki-k8s` | `loki:logging` | Workload logs |
 | `tracing` (optional) | `tempo-coordinator-k8s` | `tempo:tracing` | Charm traces |
