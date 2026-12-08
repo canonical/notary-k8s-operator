@@ -40,8 +40,6 @@ flowchart LR
     N -.-|"tracing"| Tempo
 ```
 
-[Original Kubernetes diagram (PNG)](../images/production-blueprint-k8s.png)
-
 The diagram separates the **workload model**, where charms request certificates,
 from the **control model**, where `notary-k8s` runs. The control model shows Notary
 with an API certificate provider and integrations for ingress, observability,

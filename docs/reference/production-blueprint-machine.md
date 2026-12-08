@@ -38,8 +38,6 @@ flowchart LR
     N -.-|"tracing"| Tempo
 ```
 
-[Original machine diagram (PNG)](../images/production-blueprint-machine.png)
-
 The diagram separates the **workload model**, where charms request certificates,
 from the **control model**, where `notary` runs. The control model shows Notary
 with ingress, observability, and S3 integrations. Each workload charm
