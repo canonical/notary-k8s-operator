@@ -26,5 +26,9 @@ labelled within each guide.
 
 ## Reference
 
+- [Production blueprint (Kubernetes)](reference/production-blueprint-k8s.md):
+  recommendations for running `notary-k8s` in production.
+- [Production blueprint (machine)](reference/production-blueprint-machine.md):
+  recommendations for running `notary` in production.
 - [Certificate-expiry alerts](reference/certificate-expiry-alerts.md): shared
   Prometheus alert thresholds and limitations.
